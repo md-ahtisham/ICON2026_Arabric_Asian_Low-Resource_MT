@@ -3,8 +3,6 @@ __pycache__/
 *.py[codz]
 *$py.class
 
-logs/
-
 # C extensions
 *.so
 
@@ -218,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project-specific: Large model checkpoints and outputs (hosted on Hugging Face)
+finetuned_checkpoints/
+outputs/
+logs/
+*.safetensors
+checkpoints/

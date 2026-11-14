@@ -1,0 +1,85 @@
+condition,model,direction,COMET-22,ChrF2++,BLEU,TER,model_label,family
+Zero-shot,nllb,ar-en,0.8293,47.4925,21.9376,66.7153,NLLB-200,NMT
+Zero-shot,nllb,en-ar,0.8635,45.8343,15.8344,82.5911,NLLB-200,NMT
+Zero-shot,nllb,ar-hi,0.7088,46.1242,29.4563,67.9368,NLLB-200,NMT
+Zero-shot,nllb,hi-ar,0.8467,42.7503,13.9202,84.348,NLLB-200,NMT
+Zero-shot,nllb,ar-ur,0.7809,43.5746,25.05,70.6263,NLLB-200,NMT
+Zero-shot,nllb,ur-ar,0.8542,42.4919,14.3908,81.4847,NLLB-200,NMT
+Zero-shot,madlad,ar-en,0.8301,46.461,20.8295,67.5784,MADLAD-400,NMT
+Zero-shot,madlad,en-ar,0.8669,46.0253,15.7306,81.689,MADLAD-400,NMT
+Zero-shot,madlad,ar-hi,0.7043,42.2382,25.5909,70.0219,MADLAD-400,NMT
+Zero-shot,madlad,hi-ar,0.8551,44.7004,14.6499,83.6471,MADLAD-400,NMT
+Zero-shot,madlad,ar-ur,0.752,35.8303,16.8526,75.2071,MADLAD-400,NMT
+Zero-shot,madlad,ur-ar,0.8627,44.0691,14.464,84.0651,MADLAD-400,NMT
+Zero-shot,gemmax2,ar-en,0.8308,47.6727,21.8769,67.4073,GemmaX2,NMT
+Zero-shot,gemmax2,en-ar,0.6011,10.5456,3.0698,122.3968,GemmaX2,NMT
+Zero-shot,gemmax2,ar-hi,0.4421,0.9335,0.1454,101.8892,GemmaX2,NMT
+Zero-shot,gemmax2,hi-ar,0.578,0.8009,0.1055,128.8368,GemmaX2,NMT
+Zero-shot,gemmax2,ar-ur,0.4611,0.5931,0.1509,100.9806,GemmaX2,NMT
+Zero-shot,gemmax2,ur-ar,0.5413,1.2121,0.1951,128.2145,GemmaX2,NMT
+Zero-shot,hala9b,ar-en,0.471,1.4,0.2,210.9,Hala-9B,Instruction-tuned LLM
+Zero-shot,hala9b,en-ar,0.836,39.8,8.4,127.1,Hala-9B,Instruction-tuned LLM
+Zero-shot,hala9b,ar-hi,0.361,2.3,0.1,204.0,Hala-9B,Instruction-tuned LLM
+Zero-shot,hala9b,hi-ar,0.773,31.6,3.8,171.8,Hala-9B,Instruction-tuned LLM
+Zero-shot,hala9b,ar-ur,0.451,8.4,0.1,193.8,Hala-9B,Instruction-tuned LLM
+Zero-shot,hala9b,ur-ar,0.785,32.3,3.6,181.0,Hala-9B,Instruction-tuned LLM
+Zero-shot,acegpt,ar-en,0.816,45.5,15.2,74.6,AceGPT-v2-8B,Instruction-tuned LLM
+Zero-shot,acegpt,en-ar,0.844,40.7,10.2,89.9,AceGPT-v2-8B,Instruction-tuned LLM
+Zero-shot,acegpt,ar-hi,0.553,27.6,9.2,95.7,AceGPT-v2-8B,Instruction-tuned LLM
+Zero-shot,acegpt,hi-ar,0.819,37.6,7.3,97.5,AceGPT-v2-8B,Instruction-tuned LLM
+Zero-shot,acegpt,ar-ur,0.483,21.6,3.1,102.1,AceGPT-v2-8B,Instruction-tuned LLM
+Zero-shot,acegpt,ur-ar,0.8,34.4,5.0,103.4,AceGPT-v2-8B,Instruction-tuned LLM
+Zero-shot,fanar,ar-en,0.788,42.5,11.8,103.7,Fanar-1-9B,Instruction-tuned LLM
+Zero-shot,fanar,en-ar,0.847,41.5,11.1,89.4,Fanar-1-9B,Instruction-tuned LLM
+Zero-shot,fanar,ar-hi,0.319,13.2,0.9,118.2,Fanar-1-9B,Instruction-tuned LLM
+Zero-shot,fanar,hi-ar,0.788,33.2,5.4,105.4,Fanar-1-9B,Instruction-tuned LLM
+Zero-shot,fanar,ar-ur,0.503,21.9,2.8,95.9,Fanar-1-9B,Instruction-tuned LLM
+Zero-shot,fanar,ur-ar,0.811,35.3,5.8,104.3,Fanar-1-9B,Instruction-tuned LLM
+Zero-shot,translategemma,ar-en,0.834,48.0,19.5,68.5,TranslateGemma-4B,Instruction-tuned LLM
+Zero-shot,translategemma,en-ar,0.862,42.2,11.5,88.7,TranslateGemma-4B,Instruction-tuned LLM
+Zero-shot,translategemma,ar-hi,0.71,41.7,22.8,78.6,TranslateGemma-4B,Instruction-tuned LLM
+Zero-shot,translategemma,hi-ar,0.839,39.1,9.5,92.3,TranslateGemma-4B,Instruction-tuned LLM
+Zero-shot,translategemma,ar-ur,0.721,32.2,11.5,84.5,TranslateGemma-4B,Instruction-tuned LLM
+Zero-shot,translategemma,ur-ar,0.84,37.4,8.3,94.9,TranslateGemma-4B,Instruction-tuned LLM
+Fine-tuned,nllb,ar-en,0.8423,53.8954,29.2483,60.2506,NLLB-200,NMT
+Fine-tuned,nllb,en-ar,0.8757,48.9791,21.061,71.773,NLLB-200,NMT
+Fine-tuned,nllb,ar-hi,0.7346,50.8942,35.2153,63.8708,NLLB-200,NMT
+Fine-tuned,nllb,hi-ar,0.8589,46.0087,17.8367,75.6168,NLLB-200,NMT
+Fine-tuned,nllb,ar-ur,0.8005,48.591,32.1986,65.1508,NLLB-200,NMT
+Fine-tuned,nllb,ur-ar,0.8646,45.7567,17.8879,75.708,NLLB-200,NMT
+Fine-tuned,madlad,ar-en,0.8482,56.4931,32.332,57.5329,MADLAD-400,NMT
+Fine-tuned,madlad,en-ar,0.883,51.0931,24.3324,67.3162,MADLAD-400,NMT
+Fine-tuned,madlad,ar-hi,0.7424,51.7159,36.3627,63.2596,MADLAD-400,NMT
+Fine-tuned,madlad,hi-ar,0.8685,48.6794,21.5645,70.5,MADLAD-400,NMT
+Fine-tuned,madlad,ar-ur,0.7922,46.2793,28.1404,68.0497,MADLAD-400,NMT
+Fine-tuned,madlad,ur-ar,0.8761,47.9395,20.817,71.8892,MADLAD-400,NMT
+Fine-tuned,gemmax2,ar-en,0.8443,56.3771,31.3333,60.5149,GemmaX2,NMT
+Fine-tuned,gemmax2,en-ar,0.8743,48.8364,21.6916,70.5346,GemmaX2,NMT
+Fine-tuned,gemmax2,ar-hi,0.7257,49.6372,34.2409,68.8015,GemmaX2,NMT
+Fine-tuned,gemmax2,hi-ar,0.8585,45.7899,18.4138,75.6797,GemmaX2,NMT
+Fine-tuned,gemmax2,ar-ur,0.7936,47.6067,31.1219,69.1729,GemmaX2,NMT
+Fine-tuned,gemmax2,ur-ar,0.867,45.3978,17.5787,76.61,GemmaX2,NMT
+Fine-tuned,hala9b,ar-en,0.8052,45.9439,15.7544,89.816,Hala-9B,Instruction-tuned LLM
+Fine-tuned,hala9b,en-ar,0.8454,43.2073,13.2382,92.9723,Hala-9B,Instruction-tuned LLM
+Fine-tuned,hala9b,ar-hi,0.3783,16.8097,4.9286,93.4698,Hala-9B,Instruction-tuned LLM
+Fine-tuned,hala9b,hi-ar,0.8313,39.9247,11.8426,90.3542,Hala-9B,Instruction-tuned LLM
+Fine-tuned,hala9b,ar-ur,0.6776,31.965,13.708,93.4169,Hala-9B,Instruction-tuned LLM
+Fine-tuned,hala9b,ur-ar,0.8356,38.3789,9.166,95.2133,Hala-9B,Instruction-tuned LLM
+Fine-tuned,acegpt,ar-en,0.8019,44.437,13.0971,115.0784,AceGPT-v2-8B,Instruction-tuned LLM
+Fine-tuned,acegpt,en-ar,0.8474,41.4906,12.4812,89.8168,AceGPT-v2-8B,Instruction-tuned LLM
+Fine-tuned,acegpt,ar-hi,0.6077,32.6827,14.4812,96.7583,AceGPT-v2-8B,Instruction-tuned LLM
+Fine-tuned,acegpt,hi-ar,0.83,38.6376,10.2714,93.9906,AceGPT-v2-8B,Instruction-tuned LLM
+Fine-tuned,acegpt,ar-ur,0.5635,26.7552,9.1273,98.9158,AceGPT-v2-8B,Instruction-tuned LLM
+Fine-tuned,acegpt,ur-ar,0.8208,35.0246,6.6165,107.2194,AceGPT-v2-8B,Instruction-tuned LLM
+Fine-tuned,fanar,ar-en,0.8065,46.2206,15.8742,91.2856,Fanar-1-9B,Instruction-tuned LLM
+Fine-tuned,fanar,en-ar,0.8505,43.34,13.5928,89.9802,Fanar-1-9B,Instruction-tuned LLM
+Fine-tuned,fanar,ar-hi,0.3759,16.501,4.6267,93.0736,Fanar-1-9B,Instruction-tuned LLM
+Fine-tuned,fanar,hi-ar,0.834,39.8491,11.7717,89.9048,Fanar-1-9B,Instruction-tuned LLM
+Fine-tuned,fanar,ar-ur,0.6786,32.0515,13.7904,94.5167,Fanar-1-9B,Instruction-tuned LLM
+Fine-tuned,fanar,ur-ar,0.839,38.594,10.0482,94.0063,Fanar-1-9B,Instruction-tuned LLM
+Fine-tuned,translategemma,ar-en,0.8418,54.0141,29.9067,60.8823,TranslateGemma-4B,Instruction-tuned LLM
+Fine-tuned,translategemma,en-ar,0.8616,46.0558,19.8497,76.4026,TranslateGemma-4B,Instruction-tuned LLM
+Fine-tuned,translategemma,ar-hi,0.7029,45.3927,29.6917,73.5895,TranslateGemma-4B,Instruction-tuned LLM
+Fine-tuned,translategemma,hi-ar,0.8426,42.0231,15.8731,83.0342,TranslateGemma-4B,Instruction-tuned LLM
+Fine-tuned,translategemma,ar-ur,0.7617,41.5438,24.3668,79.319,TranslateGemma-4B,Instruction-tuned LLM
+Fine-tuned,translategemma,ur-ar,0.8504,41.4975,15.7877,81.799,TranslateGemma-4B,Instruction-tuned LLM

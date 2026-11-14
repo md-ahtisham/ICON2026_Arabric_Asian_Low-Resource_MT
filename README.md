@@ -6,11 +6,12 @@ A research-oriented machine translation fine-tuning and evaluation framework for
 
 This study focuses on:
 - **Language Pairs**: Arabic ↔ English, Arabic ↔ Hindi, Arabic ↔ Urdu (6 directions total)
-- **Models**: NLLB-200 (3.3B), MADLAD-400 (10B), GemmaX2 (28.9B)
+- **Baseline Models**: NLLB-200 (3.3B), MADLAD-400 (10B), GemmaX2 (28.9B)
+- **Arabic-Specialized LLMs**: Hala-9B, AceGPT-v2-8B-Chat, Fanar-1-9B-Instruct, TranslateGemma-4B-IT (see [Arabic-Specialized LLM Fine-Tuning Extension](#arabic-specialized-llm-fine-tuning-extension) below)
 - **Approach**: 
   - Baseline zero-shot inference on all models
   - Fine-tune each model with LoRA/QLoRA on training sets
-  - Comprehensive evaluation using BLEU, ChrF2++, TER, COMET-22, and COMET-Kiwi
+  - Comprehensive evaluation using BLEU, ChrF2++, TER, COMET-22, and COMET-Kiwi (COMET-Kiwi excluded for the Arabic-specialized LLMs — see [new_wmt_methodology.md](new_wmt_methodology.md) §8.2)
 
 ## Quick Start
 
@@ -85,48 +86,86 @@ python run_pipeline.py --stage all
 ## Project Structure
 
 ```
-wmt/
+wmt_new/
 ├── requirements.txt              # Python dependencies
-├── run_pipeline.py              # Main orchestrator script
-├── resume_finetune.py           # Resume interrupted fine-tuning
-├── dataset/                     # Training/dev/test data
-│   ├── Ar-En/                  # Arabic-English pairs
-│   ├── Ar-Hi/                  # Arabic-Hindi pairs
-│   └── Ar-Ur/                  # Arabic-Urdu pairs
-├── checkpoints/                 # Pre-trained model checkpoints
-│   ├── gemmax2/                # GemmaX2 base models
-│   ├── madlad/                 # MADLAD base models
-│   └── nllb/                   # NLLB base models
-├── finetuned_checkpoints/       # Saved fine-tuned models
+├── run_pipeline.py               # Main orchestrator script (NLLB/MADLAD/GemmaX2 stages)
+├── resume_finetune.py            # Resume interrupted fine-tuning
+├── new_wmt_methodology.md        # Full methodology + results for the 4-LLM extension
+├── revised_methodology.md        # Broader 7-system (baselines + LLMs) methodology writeup
+├── REPRODUCIBILITY.md            # Step-by-step reproduction guide for the 4-LLM extension
+├── README.md                     # This file
+│
+├── dataset/                      # Training/dev/test data
+│   ├── Ar-En/                   # Arabic-English pairs
+│   ├── Ar-Hi/                   # Arabic-Hindi pairs
+│   └── Ar-Ur/                   # Arabic-Urdu pairs
+│
+├── checkpoints/                  # Pre-trained/intermediate model checkpoints (gitignored, populated at runtime)
+│
+├── finetuned_checkpoints/        # Saved fine-tuned models (LoRA adapters, per direction)
 │   ├── gemmax2/
 │   ├── madlad/
-│   └── nllb/
-├── outputs/                     # Translation outputs & metrics
-│   ├── zeroshot_all_results.json
-│   └── eval_finetuned_all_results_dev.json
-├── logs/                        # Training logs
-├── EDA/                         # Exploratory Data Analysis
-│   ├── CORPUS_ANALYSIS.md      # Detailed corpus statistics
-│   ├── eda_train.py            # Training corpus analysis
-│   ├── cross_split_eda.py      # Train/dev/test split analysis
+│   ├── nllb/
+│   ├── hala9b/                  # Hala-9B — 6 directions
+│   ├── acegpt/                  # AceGPT-v2-8B-Chat — 6 directions
+│   ├── fanar/                   # Fanar-1-9B-Instruct — 6 directions
+│   └── translategemma/          # TranslateGemma-4B-IT — 6 directions
+│
+├── outputs/                      # Translation outputs & metrics
+│   ├── zeroshot_all_results.json          # Aggregate zero-shot metrics (NLLB/MADLAD/GemmaX2)
+│   ├── eval_finetuned_all_results_dev.json
+│   ├── eval_finetuned/                    # Fine-tuned metrics/hypotheses — ALL 7 models
+│   │   ├── gemmax2/ madlad/ nllb/                       # baselines
+│   │   └── hala9b/ acegpt/ fanar/ translategemma/       # LLM extension
+│   ├── eval_zero_shot_llm/                # Zero-shot metrics/hypotheses — ALL 7 models
+│   │   ├── nllb/ madlad/ gemmax2/                       # baselines (metrics only, from zeroshot_all_results.json)
+│   │   └── hala9b/ acegpt/ fanar/ translategemma/       # LLM extension (metrics + hypotheses)
+│   └── eval_finetuned_challenge/          # Challenge-split fine-tuned results (gemmax2/madlad/nllb)
+│
+├── configs/                      # Reference configs for the LLM extension
+│   ├── llm_translation_eval.yaml         # Zero-shot eval: models, prompts, generation settings
+│   └── llm_finetuning.yaml               # Fine-tuning: LoRA/quantization, per-model training args
+│
+├── logs/                          # Training logs (gitignored, populated at runtime)
+│
+├── EDA/                           # Exploratory Data Analysis
+│   ├── CORPUS_ANALYSIS.md        # Detailed corpus statistics
+│   ├── MT_Dataset_EDA_Report.pdf
+│   ├── eda_train.py              # Training corpus analysis
+│   ├── cross_split_eda.py        # Train/dev/test split analysis
 │   ├── evaluate_mt_noreference.py
-│   ├── eda_train/              # Analysis outputs
-│   └── eda_split/              # Split analysis outputs
-├── pipelines/                   # Model-specific training/inference scripts
-│   ├── train_nllb.py
-│   ├── train_madlad.py
-│   ├── train_gemmax2.py
-│   ├── infer_nllb.py
-│   ├── infer_madlad.py
-│   ├── infer_gemmax2.py
-│   ├── evaluate.py
-│   └── run_eval_finetuned.py
-├── utlis/                       # Utilities
-│   ├── config.py               # Central configuration
-│   ├── data_loader.py          # Dataset loading
-│   ├── gpu_utils.py            # GPU device mapping
-│   └── diagnose_translations.py
-└── submission/                  # Challenge submission artifacts
+│   ├── generate_report_pdf.py
+│   ├── eda_train/                # Analysis outputs
+│   ├── eda_split/                # Split analysis outputs
+│   ├── eval_noreference/
+│   └── human_mos_samples/
+│
+├── analysis/                      # Cross-system (7-model) comparison figures
+│   └── generate_mt_figures.py
+├── figures/
+│   └── mt_evaluation/            # Generated plots/CSVs (heatmaps, rankings, win counts) across all 7 systems
+│
+├── pipelines/                     # Model-specific training/inference/eval scripts
+│   ├── train_nllb.py train_madlad.py train_gemmax2.py     # baseline training
+│   ├── infer_nllb.py infer_madlad.py infer_gemmax2.py     # baseline inference
+│   ├── evaluate.py                                        # multi-metric evaluation framework
+│   ├── run_eval_finetuned.py run_eval_finetuned_A.py run_noref_eval.py
+│   ├── run_llm_translation_eval.py    # Zero-shot eval: Hala-9B, AceGPT-v2-8B-Chat, Fanar-1-9B-Instruct, TranslateGemma-4B-IT
+│   ├── train_llm_qlora.py             # QLoRA fine-tuning for the 4 LLMs above
+│   ├── eval_finetuned_adapter.py      # Post-fine-tuning validation for the 4 LLMs above
+│   ├── compute_mt_metrics.py          # Shared metric computation for the LLM pipelines
+│   └── gpu_preflight.py               # GPU safety gate for the LLM pipelines
+│
+├── utlis/                         # Utilities
+│   ├── config.py                 # Central configuration
+│   ├── data_loader.py            # Dataset loading
+│   ├── gpu_utils.py              # GPU device mapping
+│   ├── diagnose_translations.py
+│   ├── rebuild_json.py
+│   ├── rename_submission.sh
+│   └── setup_env.py
+│
+└── submission/                    # Challenge submission artifacts
     ├── GEMMAX2/
     ├── MADLAD/
     └── NLLB/
@@ -251,6 +290,95 @@ Example structure:
 
 See individual training scripts in [pipelines/](pipelines/) for model-specific configurations.
 
+## Arabic-Specialized LLM Fine-Tuning Extension
+
+In addition to the NLLB/MADLAD/GemmaX2 baselines above, this repository includes zero-shot evaluation and QLoRA fine-tuning results for 4 Arabic-specialized LLMs, across all 6 translation directions (Ar↔En, Ar↔Hi, Ar↔Ur):
+
+- **Hala-9B**
+- **AceGPT-v2-8B-Chat**
+- **Fanar-1-9B-Instruct**
+- **TranslateGemma-4B-IT**
+
+Full methodology, hyperparameters, per-model/per-direction results tables, and key findings (including TranslateGemma-specific bugs and fixes) are documented in **[new_wmt_methodology.md](new_wmt_methodology.md)**. Step-by-step instructions to reproduce every stage of this extension (environment setup, zero-shot eval, fine-tuning, validation) are in **[REPRODUCIBILITY.md](REPRODUCIBILITY.md)** — start there if you want to re-run anything.
+
+### Code and Artifacts
+
+| Path | Purpose |
+|------|---------|
+| [pipelines/run_llm_translation_eval.py](pipelines/run_llm_translation_eval.py) | Zero-shot evaluation driver for all 4 LLMs (+ Hala-1.2B) |
+| [pipelines/train_llm_qlora.py](pipelines/train_llm_qlora.py) | QLoRA fine-tuning driver |
+| [pipelines/eval_finetuned_adapter.py](pipelines/eval_finetuned_adapter.py) | Post-fine-tuning validation driver (loads adapter, scores on dev) |
+| [pipelines/compute_mt_metrics.py](pipelines/compute_mt_metrics.py) | Shared metric computation (COMET-22, chrF++, BLEU, TER) |
+| [pipelines/gpu_preflight.py](pipelines/gpu_preflight.py) | Pre-launch GPU safety gate (VRAM/utilization checks, allow/deny lists) |
+| [configs/llm_translation_eval.yaml](configs/llm_translation_eval.yaml) | Zero-shot eval config (models, prompts, generation settings) |
+| [configs/llm_finetuning.yaml](configs/llm_finetuning.yaml) | Fine-tuning config (LoRA/quantization, per-model training args) |
+| `finetuned_checkpoints/{hala9b,acegpt,fanar,translategemma}/<direction>/` | Trained LoRA adapters (24 total: 4 models × 6 directions) |
+| `outputs/eval_finetuned/{hala9b,acegpt,fanar,translategemma}/` | Fine-tuned metrics/hypotheses, in the same format as the NLLB/MADLAD/GemmaX2 baselines |
+| `outputs/eval_zero_shot_llm/{hala9b,acegpt,fanar,translategemma}/` | Zero-shot metrics/hypotheses (24 total: 4 models × 6 directions), same format as above |
+
+> **Note:** 12 of the 24 adapter `.safetensors` files (Hala-9B and Fanar-1-9B-Instruct, both 9B models) are ~103MB each, over GitHub's 100MB per-file push limit without Git LFS. If cloning fails to push/pull these files, set up Git LFS for `*.safetensors` before committing.
+
+### Quick Commands
+
+```bash
+# Zero-shot evaluation
+python pipelines/run_llm_translation_eval.py --model hala_9b --direction ar-en --condition unified_prompt --config configs/llm_translation_eval.yaml
+
+# QLoRA fine-tuning
+python pipelines/train_llm_qlora.py --model hala_9b --direction ar-en --config configs/llm_finetuning.yaml
+
+# Post-training validation
+python pipelines/eval_finetuned_adapter.py --model hala_9b --direction ar-en --resume
+```
+
+See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for full flag documentation, GPU-safety notes, and TranslateGemma-specific gotchas.
+
+### Prompts Used
+
+**1. Zero-shot — `unified_prompt`** (Hala-9B, AceGPT-v2-8B-Chat, Fanar-1-9B-Instruct, and TranslateGemma-4B-IT's non-recommended condition):
+
+```
+You are a professional machine translation system.
+Translate the following text from {source_language} to {target_language}.
+Return only the translation. Do not explain, annotate, transliterate, repeat the source, or add quotation marks.
+
+Source: {sentence}
+Translation:
+```
+
+**2. Zero-shot — `model_recommended_prompt`** (TranslateGemma-4B-IT only — its native chat format, not a text template):
+
+```python
+messages = [{"role": "user", "content": [
+    {"type": "text", "source_lang_code": src_code, "target_lang_code": tgt_code, "text": sentence}
+]}]
+```
+
+**3. Fine-tuning — flat instruction template** (Hala-9B, AceGPT-v2-8B-Chat, Fanar-1-9B-Instruct):
+
+```
+Translate the following text from {source_language} to {target_language}:
+{sentence}
+Translation:
+```
+
+Training target is appended as `f"{prompt} {target_text}{eos_token}"`.
+
+**4. Fine-tuning — TranslateGemma-4B-IT chat template** (mandatory for this model; the flat template above does not work with it at all — see [new_wmt_methodology.md](new_wmt_methodology.md) §7):
+
+Training (2-turn):
+```python
+messages = [
+    {"role": "user", "content": [
+        {"type": "text", "source_lang_code": src_code, "target_lang_code": tgt_code, "text": source_sentence}
+    ]},
+    {"role": "assistant", "content": target_text},   # plain string, not a content-list
+]
+text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
+```
+
+Inference (1-turn, `add_generation_prompt=True`) is an exact prefix of the training text above — only the user turn is included, and generation continues from there.
+
 ## Resuming Training
 
 If fine-tuning is interrupted:
@@ -296,6 +424,8 @@ python pipelines/infer_nllb.py \
 | [pipelines/infer_*.py](pipelines/) | Model-specific inference scripts |
 | [pipelines/evaluate.py](pipelines/evaluate.py) | Multi-metric evaluation framework |
 | [EDA/CORPUS_ANALYSIS.md](EDA/CORPUS_ANALYSIS.md) | Detailed corpus statistics |
+| [new_wmt_methodology.md](new_wmt_methodology.md) | Full methodology + results for the 4-LLM extension |
+| [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | Step-by-step reproduction guide for the 4-LLM extension |
 
 ## Acknowledgments
 

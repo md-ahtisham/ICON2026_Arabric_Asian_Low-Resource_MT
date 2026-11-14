@@ -1,0 +1,49 @@
+{
+  "n_rows": 84,
+  "models": [
+    "nllb",
+    "madlad",
+    "gemmax2",
+    "hala9b",
+    "acegpt",
+    "fanar",
+    "translategemma"
+  ],
+  "directions": [
+    "ar-en",
+    "en-ar",
+    "ar-hi",
+    "hi-ar",
+    "ar-ur",
+    "ur-ar"
+  ],
+  "metrics": [
+    "COMET-22",
+    "ChrF2++",
+    "BLEU",
+    "TER"
+  ],
+  "figures": [
+    "arabic_source_vs_target.pdf",
+    "average_performance_zero_shot_vs_fine_tuned.pdf",
+    "finetuning_improvements_by_model_direction.pdf",
+    "heatmaps_fine_tuned.pdf",
+    "heatmaps_zero_shot.pdf",
+    "nmt_vs_instruction_tuned_llm.pdf",
+    "ranking_fine_tuned_bleu.pdf",
+    "ranking_fine_tuned_chrf2pp.pdf",
+    "ranking_fine_tuned_comet_22.pdf",
+    "ranking_fine_tuned_ter.pdf",
+    "ranking_zero_shot_bleu.pdf",
+    "ranking_zero_shot_chrf2pp.pdf",
+    "ranking_zero_shot_comet_22.pdf",
+    "ranking_zero_shot_ter.pdf",
+    "translation_direction_comparison.pdf",
+    "win_count_summary.pdf"
+  ],
+  "sources": [
+    "outputs/zeroshot_all_results.json",
+    "new_wmt_methodology.md",
+    "outputs/eval_finetuned/*/metrics_*_dev.txt"
+  ]
+}

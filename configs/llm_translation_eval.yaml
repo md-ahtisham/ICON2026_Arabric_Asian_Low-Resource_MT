@@ -1,0 +1,289 @@
+# llm_translation_eval.yaml
+# ─────────────────────────────────────────────────────────────────────────────
+# Configuration for the zero-shot Arabic-specialized LLM translation benchmark.
+# This is a NEW, additive experiment. It does not modify config.py or any
+# existing paper pipeline; it reuses config.py / data_loader.py / evaluate.py
+# conventions so results stay directly comparable where preprocessing matches.
+# ─────────────────────────────────────────────────────────────────────────────
+
+repo_root: /mnt/storage/pushkar/wmt_new
+dataset_dir: /mnt/storage/pushkar/wmt_new/dataset
+results_dir: /mnt/storage/pushkar/wmt_new/outputs/eval_zero_shot_llm_reproduction
+split: dev          # main experiment uses ONLY dev files; devtest/train are forbidden here
+seed: 42
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Six Arabic-centric directions. folder/file naming matches the real files on
+# disk: dataset/<folder>/<split>_<lang>_<pair_suffix>.txt  (verified 2026-08-19,
+# 1000 aligned lines per file, UTF-8, no blank lines, no duplicates).
+# ─────────────────────────────────────────────────────────────────────────────
+directions:
+  - {name: ar-en, src_lang: ar, tgt_lang: en, folder: Ar-En, pair_suffix: ar-en}
+  - {name: en-ar, src_lang: en, tgt_lang: ar, folder: Ar-En, pair_suffix: ar-en}
+  - {name: ar-hi, src_lang: ar, tgt_lang: hi, folder: Ar-Hi, pair_suffix: ar-hi}
+  - {name: hi-ar, src_lang: hi, tgt_lang: ar, folder: Ar-Hi, pair_suffix: ar-hi}
+  - {name: ar-ur, src_lang: ar, tgt_lang: ur, folder: Ar-Ur, pair_suffix: ar-ur}
+  - {name: ur-ar, src_lang: ur, tgt_lang: ar, folder: Ar-Ur, pair_suffix: ar-ur}
+
+arabic_source_directions: [ar-en, ar-hi, ar-ur]
+arabic_target_directions: [en-ar, hi-ar, ur-ar]
+
+language_names:
+  ar: Arabic
+  en: English
+  hi: Hindi
+  ur: Urdu
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Prompting protocol
+# ─────────────────────────────────────────────────────────────────────────────
+prompt_conditions:
+  unified_prompt:
+    description: >
+      Single standard translation prompt template, identical text for every
+      model/direction. Only model-required chat formatting (tokenizer
+      .apply_chat_template, or a documented plain-text turn format for models
+      with no registered chat template) is layered on top; the underlying
+      instruction text is byte-identical across all models.
+    template: |-
+      You are a professional machine translation system.
+      Translate the following text from {source_language} to {target_language}.
+      Return only the translation. Do not explain, annotate, transliterate, repeat the source, or add quotation marks.
+
+      Source: {sentence}
+      Translation:
+  # model_recommended_prompt is only populated (i.e. actually run) for a
+  # model if its official model card documents a translation-specific prompt
+  # or special source/target token procedure that differs from generic chat
+  # formatting. Of the 5 evaluated models, only google/translategemma-4b-it's
+  # card documents such a distinct procedure (source_lang_code/target_lang_code
+  # fields in its native chat template, verified 2026-08-19) -- gated per-model
+  # via `model_recommended_prompt_supported` in that model's config entry, and
+  # the actual message structure is built in code (render_messages() in
+  # run_llm_translation_eval.py), not as a text template like unified_prompt,
+  # since it's structured (role/content dicts with source_lang_code/
+  # target_lang_code fields), not a single formattable string. The other 4
+  # models only run unified_prompt.
+  model_recommended_prompt:
+    description: >
+      Only runs for models with model_recommended_prompt_supported: true in
+      their model config entry (currently: translategemma_4b only). No
+      `template` key here by design -- the structured prompt is built in
+      render_messages() in run_llm_translation_eval.py, not from a formattable
+      string, since the native procedure passes source_lang_code/
+      target_lang_code as distinct chat-message fields alongside the bare
+      source sentence (no wrapper instruction text).
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Models
+# revision = exact commit sha resolved via https://huggingface.co/api/models/<id>
+# on 2026-08-19. Pin every load to this revision for reproducibility.
+# ─────────────────────────────────────────────────────────────────────────────
+models:
+  hala_1_2b:
+    hf_id: hammh0a/Hala-1.2B
+    revision: 10e586c0899f9b97c5764e6520ccd7c199ae0e60
+    alias: Hala-1.2B
+    architecture: lfm2 (LiquidAI LFM2 causal LM)
+    base_model: LiquidAI/LFM2-1.2B
+    param_count: "1.2B"
+    license: cc-by-nc-4.0
+    quantization: none          # bf16/fp16, fits comfortably on one 11GB GPU
+    torch_dtype: bfloat16
+    has_chat_template: true
+    batch_size: 4
+    gpu_count: 1
+    known_direction_failures:
+      directions: [ar-en, ar-hi, ar-ur]
+      diagnosed_at: "2026-08-19"
+      reason: >
+        Smoke-test gate (spec section: prompting protocol / smoke test) triggered:
+        systematic wrong-language output. Confirmed via 5 independent prompt/
+        chat-template variants (single user turn; system+user split; short
+        imperative; Arabic-language instruction; explicit "{target} translation:"
+        cue) -- in every variant, when Arabic is the SOURCE language, Hala-1.2B
+        paraphrases or copies the Arabic input instead of switching to the
+        target language (English/Hindi/Urdu). The same model translates
+        correctly INTO Arabic (en-ar, hi-ar, ur-ar all produce genuine
+        target-language output). This looks like a robust output-language bias
+        of this specific checkpoint, not a template/prompt bug -- not fixed by
+        prompt engineering, so per the mandatory smoke-test gate these 3
+        directions are excluded from the full run for this model. Full
+        diagnostic transcripts: results/arabic_specialized_llm_dev/smoke_test_diagnostics.md.
+        These directions were NOT silently run with broken output; they are
+        excluded from `--direction all` for this model but can still be run
+        explicitly (e.g. `--direction ar-en`) to reproduce/re-verify the finding.
+
+  hala_9b:
+    hf_id: hammh0a/Hala-9B
+    revision: 40412e872cd118860955ae43346ecaea110345fb
+    alias: Hala-9B
+    architecture: gemma2 (finetuned from Fanar-1-9B-Instruct)
+    base_model: QCRI/Fanar-1-9B-Instruct
+    param_count: "9B"
+    license: cc-by-nc-4.0
+    quantization: none          # full precision -- sharded across 2 GPUs (see gpu_count)
+    torch_dtype: bfloat16
+    has_chat_template: true
+    batch_size: 1
+    gpu_count: 2                # ~18GB bf16 weights don't fit an 11GB GPU; device_map="auto" shards across 2
+    known_direction_failures:
+      directions: [ar-en, ar-hi, ar-ur]
+      diagnosed_at: "2026-08-19"
+      reason: >
+        Same smoke-test gate as Hala-1.2B (see that model's known_direction_failures
+        for the full protocol). Hala-9B ar-en smoke test initially showed severe
+        greedy-decoding repetition loops (TER=252.4); after adding the
+        deterministic repetition_penalty=1.3/no_repeat_ngram_size=3 guards
+        (applied to all 4 models, see generation: section) the loops were fixed,
+        but the underlying failure persisted: with Arabic as the SOURCE language,
+        Hala-9B still outputs Arabic instead of English (COMET-22=0.443 after the
+        fix), including one case with emojis/hashtags/a fabricated URL appended
+        (malformed, prompt-noncompliant output). The same checkpoint translates
+        correctly INTO Arabic (en-ar: COMET-22=0.790 after the repetition fix).
+        This is the same Arabic-source output-language bias confirmed for
+        Hala-1.2B -- both Hala checkpoints share the hammh0a/Hala-4.6M-SFT
+        instruction-tuning data, consistent with it being a training-data/
+        methodology trait of the Hala family rather than an architecture-specific
+        bug (Hala-1.2B=LFM2, Hala-9B=Gemma2 -- different architectures, same
+        failure mode). ar-hi/ar-ur are extrapolated from this confirmed ar-en
+        pattern (not independently re-tested, for time efficiency) but remain
+        reproducible/overridable via an explicit --direction flag. Full
+        transcripts: results/arabic_specialized_llm_dev/smoke_test_diagnostics.md.
+
+  fanar_1_9b:
+    hf_id: QCRI/Fanar-1-9B-Instruct
+    revision: d30938d0efb1fd251727ee96df6987802ff84662
+    alias: Fanar-1-9B-Instruct
+    architecture: gemma2 (continually pretrained from google/gemma-2-9b)
+    base_model: google/gemma-2-9b
+    param_count: "8.7B"
+    license: apache-2.0
+    quantization: none          # full precision -- sharded across 2 GPUs (see gpu_count)
+    torch_dtype: bfloat16
+    has_chat_template: true
+    batch_size: 1
+    gpu_count: 2
+
+  acegpt:
+    hf_id: FreedomIntelligence/AceGPT-v2-8B-Chat
+    revision: 562d0998c03c02d315e346f81650a43955711901
+    alias: AceGPT-v2-8B-Chat
+    architecture: llama (Llama-3-tokenizer-based, developed from AceGPT-v2-8B)
+    base_model: FreedomIntelligence/AceGPT-v2-8B
+    param_count: "8B"
+    license: apache-2.0
+    quantization: none          # full precision -- sharded across 2 GPUs (see gpu_count)
+    torch_dtype: bfloat16
+    has_chat_template: false    # no chat_template in tokenizer_config.json (verified 2026-08-19)
+    no_chat_template_format: "<User>: {instruction}\n<Assistant>: "
+    batch_size: 1
+    gpu_count: 2
+
+  translategemma_4b:
+    hf_id: google/translategemma-4b-it
+    revision: 10042cb0e6e7fdce748996a71dc3dc432a4e0c89
+    alias: TranslateGemma-4B-IT
+    architecture: gemma3 (Gemma3ForConditionalGeneration -- multimodal image-text-to-text;
+      used text-only here, vision tower unused)
+    base_model: google/gemma-3-4b (translation-specialized fine-tune)
+    param_count: "4.3B"
+    license: gemma        # custom Google Gemma license -- GATED repo, requires
+                           # accepting the license on huggingface.co + an
+                           # authenticated HF_TOKEN with access (verified 2026-08-19,
+                           # account: pushkarsharma)
+    quantization: none    # bf16, fits comfortably on one 11GB GPU
+    torch_dtype: bfloat16
+    has_chat_template: true
+    # Architecturally different from the other 4 models: needs
+    # AutoModelForImageTextToText + AutoProcessor (not AutoModelForCausalLM +
+    # AutoTokenizer), and its prompts are built as structured `messages` (list
+    # of role/content dicts) rather than a single rendered string -- see
+    # loader_type branching in run_llm_translation_eval.py.
+    loader_type: image_text_to_text
+    batch_size: 1          # processor.apply_chat_template path is per-example
+    gpu_count: 1
+    # This is the first model in the experiment whose official model card
+    # documents a distinct native translation procedure (source_lang_code /
+    # target_lang_code fields in the chat template, per google/translategemma-4b-it
+    # README, verified 2026-08-19) -- so unlike the other 4 models,
+    # model_recommended_prompt actually runs for this one, in addition to
+    # unified_prompt. Results are kept in separate output directories, never mixed.
+    model_recommended_prompt_supported: true
+    # DECISION (2026-08-20): only model_recommended_prompt is run for this
+    # model going forward. unified_prompt was confirmed structurally
+    # degenerate for translategemma_4b during smoke testing AND during the
+    # start of the full run (see smoke_test_diagnostics.md) -- the model's
+    # only chat template has no instruction-following concept, so it
+    # literally translates the unified instruction text itself rather than
+    # obeying it, burying the real translation after a translated "Source:"
+    # marker. unified_prompt/ar-en and unified_prompt/en-ar were run to full
+    # completion (1000 examples each, fully scored) before this was confirmed
+    # at scale; that data was deleted rather than kept as a partial (2/6
+    # directions) condition -- see comparability_notes in the results README
+    # for the reasoning and the smoke-test numbers that motivated the switch.
+    # Always invoke this model with --condition model_recommended_prompt
+    # explicitly (not `all`/`unified_prompt`).
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Generation (deterministic, zero-shot, no few-shot/reference/pivoting)
+# ─────────────────────────────────────────────────────────────────────────────
+generation:
+  do_sample: false
+  num_beams: 1
+  max_new_tokens: 256
+  temperature: null   # omitted from generate() kwargs when do_sample=False
+  max_input_tokens: 1024   # truncation ceiling for source encoding; logged if hit
+  # Anti-degeneration guards, added after the Hala-9B smoke test showed severe
+  # greedy-decoding repetition loops (e.g. repeating "Translation:\n<same
+  # sentence>" 10+ times until max_new_tokens). Both settings are fully
+  # deterministic (no sampling/randomness) -- they reshape logits by a fixed
+  # rule, they do not introduce stochasticity -- so do_sample=False / zero-shot
+  # determinism is preserved. Values match the exact settings this repo's own
+  # NLLB zero-shot baseline (infer_nllb.py) already uses, for methodological
+  # consistency. Applied uniformly to all four LLMs (not just Hala-9B) so every
+  # model is scored under the same decoding configuration.
+  repetition_penalty: 1.3
+  no_repeat_ngram_size: 3
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Quantization (Hala-9B / Fanar-1-9B / ACEGPT)
+# ─────────────────────────────────────────────────────────────────────────────
+quantization_nf4:
+  load_in_4bit: true
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_use_double_quant: true
+  bnb_4bit_compute_dtype: float16
+
+# ─────────────────────────────────────────────────────────────────────────────
+# GPU scheduling policy
+# ─────────────────────────────────────────────────────────────────────────────
+gpu:
+  forbidden_gpus: [0, 1]
+  allowed_gpus: [2, 3, 4, 5, 6]
+  min_free_vram_mb: 10000
+  max_util_pct: 10
+  allocation_log: gpu_allocation_log.jsonl   # relative to results_dir
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Metrics — reuses existing evaluate.py / config.py conventions verbatim.
+# COMET_MODEL already equals Unbabel/wmt22-comet-da in the existing repo
+# config.py, so no substitution/conflict exists; this section documents the
+# exact configuration for the metadata record.
+# ─────────────────────────────────────────────────────────────────────────────
+metrics:
+  comet_model: Unbabel/wmt22-comet-da
+  comet_batch_size: 16
+  sacrebleu_tokenizer:      # per TARGET language, identical to existing evaluate.py
+    ar: intl
+    en: "13a"
+    hi: flores101
+    ur: flores101
+  chrf_word_order: 2        # chrF++
+  ter: default sacrebleu TER (lower is better)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Smoke test
+# ─────────────────────────────────────────────────────────────────────────────
+smoke_test:
+  limit: 5
